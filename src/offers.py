@@ -1,16 +1,15 @@
-from simplejustwatchapi.justwatch import details, Offer
-from pandas import read_csv, DataFrame
+from simplejustwatchapi.justwatch import details
+from pandas import read_csv
 def get_offers(movie):
     deets = details(movie.justwatch_id, "us").offers
-    print(DataFrame(deets))
-
-    # for offer in deets.offers:
-
+    movie["offers"] = [result for result in deets]
+    return movie
 
 def main():
-    movies = read_csv("data/to_watch.csv")
-    get_offers(movies.iloc[0])
-    # movies.transform(lambda x: get_offers(x), axis=1)
+    movies = read_csv("data/output.csv")
+    movies["offers"] = None
+    m = movies.transform(lambda x: get_offers(x), axis=1)
+    print(m.explode("offers").iloc[0]["offers"])
 
 if __name__=="__main__":
     main()
